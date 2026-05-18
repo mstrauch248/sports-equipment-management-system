@@ -46,4 +46,4 @@ class Item:
                 and self.purchase_date
                 and self.manufacturer
                 and self.category in [c.value for c in Category]
-                )
+        )

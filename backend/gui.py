@@ -12,6 +12,7 @@ MANUFACTURER = "Manufacturer"
 CATEGORY = "Category"
 PURCHASE_DATE = "Purchase date"
 
+
 class SportEquipmentGUI:
     """Graphical user interface for the sport equipment rental system."""
 
