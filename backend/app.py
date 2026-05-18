@@ -5,13 +5,18 @@ from backend.file import load_items, save_items, get_next_id
 
 app = Flask(__name__)
 
+
 @app.route("/items", methods=["GET"])
 def get_all_items():
+    """Returns all available items."""
+
     items = load_items()
     return jsonify(items), 200
 
+
 @app.route("/items/category/<category>", methods=["GET"])
 def get_items_by_category(category):
+    """Returns all items of a selected category."""
 
     items = load_items()
 
@@ -22,8 +27,10 @@ def get_items_by_category(category):
 
     return jsonify(items_by_category), 200
 
+
 @app.route("/items/search", methods=["GET"])
 def search_item_by_name():
+    """Searches items by exact name."""
 
     name = request.args.get("name", "")
     items = load_items()
@@ -36,8 +43,10 @@ def search_item_by_name():
 
     return jsonify(results), 200  # 3. Hier zurückgeben
 
+
 @app.route("/items/<item_id>", methods=["GET"])
 def get_item_metadata(item_id):
+    """Returns metadata of one selected item."""
 
     items = load_items()
 
@@ -46,8 +55,10 @@ def get_item_metadata(item_id):
 
     return jsonify(items[item_id]), 200
 
+
 @app.route("/items", methods=["POST"])
 def create_item():
+    """Creates a new item."""
 
     data = request.get_json()
 
@@ -72,8 +83,10 @@ def create_item():
 
     return jsonify({"id": new_id, "item": items[new_id]}), 201
 
+
 @app.route("/items/<item_id>", methods=["DELETE"])
 def delete_item(item_id):
+    """Deletes one selected item."""
 
     items = load_items()
 

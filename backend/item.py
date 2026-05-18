@@ -1,11 +1,15 @@
 from enum import Enum
 
+
 class Category(Enum):
+    """Valid Categories for a sport equipment item"""
     BIKE = "Bike"
     TENT = "Tent"
     KAYAK = "Kayak"
 
+
 class Item:
+    """Class for a rentable sports equipment item."""
 
     def __init__(self, name, purchase_date, manufacturer, category):
         self.name = name
@@ -14,6 +18,8 @@ class Item:
         self.category = category
 
     def to_dict(self):
+        """Converts the item object into a dictionary for JSON storage."""
+
         return {
             "name": self.name,
             "purchase_date": self.purchase_date,
@@ -23,17 +29,21 @@ class Item:
 
     @classmethod
     def from_dict(cls, data):
+        """Creates an item object from dictionary data."""
+
         return cls(
-            name = data["name"],
-            purchase_date = data["purchase_date"],
-            manufacturer = data["manufacturer"],
-            category = data["category"]
+            name=data["name"],
+            purchase_date=data["purchase_date"],
+            manufacturer=data["manufacturer"],
+            category=data["category"]
         )
 
     def is_valid(self):
+        """Checks whether the item contains all required data."""
+
         return (
                 self.name
                 and self.purchase_date
                 and self.manufacturer
                 and self.category in [c.value for c in Category]
-        )
+                )
