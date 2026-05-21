@@ -2,7 +2,7 @@ from enum import Enum
 
 
 class Category(Enum):
-    """Valid Categories for a sport equipment item"""
+    """Valid Categories for a sports equipment item."""
     BIKE = "Bike"
     TENT = "Tent"
     KAYAK = "Kayak"
