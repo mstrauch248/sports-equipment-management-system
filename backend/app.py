@@ -41,12 +41,12 @@ def search_item_by_name():
         if item["name"] == name
     }
 
-    return jsonify(results), 200  # 3. Hier zurückgeben
+    return jsonify(results), 200
 
 
 @app.route("/items/<item_id>", methods=["GET"])
 def get_item_metadata(item_id):
-    """Returns metadata of one selected item."""
+    """Returns metadata of one selected item. If the item ID doesn't exist, it returns an error."""
 
     items = load_items()
 
@@ -58,7 +58,7 @@ def get_item_metadata(item_id):
 
 @app.route("/items", methods=["POST"])
 def create_item():
-    """Creates a new item."""
+    """Creates a new item. It uses the functions that were created in item.py."""
 
     data = request.get_json()
 

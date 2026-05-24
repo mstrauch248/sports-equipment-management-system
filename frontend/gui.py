@@ -6,12 +6,13 @@ import requests
 
 API_URL = "http://127.0.0.1:5000"
 
+"""Static variables. These are terms, that are used in the whole GUI. They should only be changed here to avoid typing mistakes."""
+
 ID = "ID"
 NAME = "Name"
 MANUFACTURER = "Manufacturer"
 CATEGORY = "Category"
 PURCHASE_DATE = "Purchase date"
-
 
 class SportEquipmentGUI:
     """Graphical user interface for the sport equipment rental system."""
@@ -26,7 +27,9 @@ class SportEquipmentGUI:
         self.create_widgets()
 
     def create_widgets(self):
-        """Creates all GUI widgets."""
+        """Creates all GUI widgets. """
+
+        """A Treeview object, to show the items in tabular form. The metadata is also displayed here."""
 
         self.tree = ttk.Treeview(self.root,
                                  columns=(ID, NAME, MANUFACTURER, CATEGORY, PURCHASE_DATE),
@@ -49,6 +52,9 @@ class SportEquipmentGUI:
 
         button_frame = tk.Frame(self.root)
         button_frame.pack(pady=5)
+
+        """Various buttons, entry fields and comboboxes. Entry fields are used for the search function.
+        Comboboxes are implemented for categories to only display valid options."""
 
         tk.Button(
             button_frame,
@@ -121,7 +127,7 @@ class SportEquipmentGUI:
         return entry
 
     def display_items(self, items):
-        """Displays items in the list box."""
+        """Displays items in the table."""
 
         self.tree.delete(*self.tree.get_children())
 
@@ -162,7 +168,8 @@ class SportEquipmentGUI:
         self.display_items(response.json())
 
     def show_selected_item(self, event):
-        """Displays metadata of the selected item."""
+        """Displays metadata of the selected item in the entry fileds. The purpose is to show the current item in
+        the entry fields. If I want to create a new item, I can use these as a template"""
 
         selection = self.tree.selection()
         if not selection:

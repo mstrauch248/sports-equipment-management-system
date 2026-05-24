@@ -2,14 +2,14 @@ from enum import Enum
 
 
 class Category(Enum):
-    """Valid Categories for a sports equipment item."""
+    """Valid Categories for a sports equipment item. These are the only possible options for a sports equipment item."""
     BIKE = "Bike"
     TENT = "Tent"
     KAYAK = "Kayak"
 
 
 class Item:
-    """Class for a rentable sports equipment item."""
+    """Class for a rentable sports equipment item. It contains th attributes of an item."""
 
     def __init__(self, name, purchase_date, manufacturer, category):
         self.name = name
@@ -39,7 +39,8 @@ class Item:
         )
 
     def is_valid(self):
-        """Checks whether the item contains all required data."""
+        """Checks whether the item contains all required data. 'category' should only contain the possible options
+        that are defined in Class Category."""
 
         return (
                 self.name

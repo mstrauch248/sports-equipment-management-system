@@ -1,7 +1,7 @@
 import tkinter as tk
 
 from frontend.gui import SportEquipmentGUI
-
+"""Tests whether the table from the GUI exists and if the correct terms are used."""
 
 def test_table_exists():
     root = tk.Tk()
