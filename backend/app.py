@@ -1,29 +1,39 @@
 from flask import Flask, jsonify, request
 
-from backend.item import Item
 from backend.file import load_items, save_items, get_next_id
+from backend.database import db
+from backend.item import Item
 
 app = Flask(__name__)
 
+app.config["SQLALCHEMY_DATABASE_URI"] = (
+    "postgresql://postgres:REMOVED_PASSWORD@localhost:5432/sportsequipment_db"
+)
+
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+db.init_app(app)
 
 @app.route("/items", methods=["GET"])
 def get_all_items():
-    """Returns all available items."""
+    """Loads all stored items from PostgreSQL and returns them as JSON."""
 
-    items = load_items()
-    return jsonify(items), 200
+    items = db.session.scalars(db.select(Item)).all()
+
+    result = {
+        str(item.id): item.to_dict()
+        for item in items
+    }
+
+    return jsonify(result), 200
 
 
 @app.route("/items/category/<category>", methods=["GET"])
 def get_items_by_category(category):
     """Returns all items of a selected category."""
 
-    items = load_items()
-
-    items_by_category = {
-        item_id: item for item_id, item in items.items()
-        if item["category"].lower() == category.lower()
-    }
+    items = db.session.scalars(
+        db.select(Item).where(Item.category == category)).all()
 
     return jsonify(items_by_category), 200
 
@@ -44,28 +54,34 @@ def search_item_by_name():
     return jsonify(results), 200
 
 
-@app.route("/items/<item_id>", methods=["GET"])
+@app.route("/items/<int:item_id>", methods=["GET"])
 def get_item_metadata(item_id):
     """Returns metadata of one selected item. If the item ID doesn't exist, it returns an error."""
 
-    items = load_items()
+    item = db.session.get(Item, item_id)
 
-    if item_id not in items:
+    if item is None:
         return jsonify({"error": "Item not found"}), 404
 
-    return jsonify(items[item_id]), 200
+    return jsonify(item.to_dict()), 200
+
 
 
 @app.route("/items", methods=["POST"])
 def create_item():
-    """Creates a new item. It uses the functions that were created in item.py."""
+    """Validates the received item data and stores a new item in PostgreSQL."""
 
     data = request.get_json()
 
     if not data:
         return jsonify({"error": "Missing JSON data"}), 400
 
-    required_fields = ["name", "purchase_date", "manufacturer", "category"]
+    required_fields = [
+        "name",
+        "purchase_date",
+        "manufacturer",
+        "category",
+    ]
 
     if not all(field in data for field in required_fields):
         return jsonify({"error": "Missing required fields"}), 400
@@ -73,18 +89,18 @@ def create_item():
     item = Item.from_dict(data)
 
     if not item.is_valid():
-        return jsonify({"error": "Invalid device data"}), 400
+        return jsonify({"error": "Invalid item data"}), 400
 
-    items = load_items()
-    new_id = get_next_id(items)
-    items[new_id] = item.to_dict()
+    db.session.add(item)
+    db.session.commit()
 
-    save_items(items)
+    return jsonify({
+        "id": item.id,
+        "item": item.to_dict(),
+    }), 201
 
-    return jsonify({"id": new_id, "item": items[new_id]}), 201
 
-
-@app.route("/items/<item_id>", methods=["DELETE"])
+@app.route("/items/<int:item_id>", methods=["DELETE"])
 def delete_item(item_id):
     """Deletes one selected item."""
 
@@ -97,6 +113,21 @@ def delete_item(item_id):
     save_items(items)
 
     return jsonify({"deleted": deleted_item}), 200
+
+with app.app_context():
+    db.create_all()
+
+with app.app_context():
+
+    bike = Item(
+        name="Mountain Bike",
+        purchase_date="2024-01-01",
+        manufacturer="Cube",
+        category="Bike"
+    )
+
+    db.session.add(bike)
+    db.session.commit()
 
 
 if __name__ == "__main__":

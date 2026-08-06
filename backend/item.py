@@ -1,5 +1,5 @@
 from enum import Enum
-
+from backend.database import db
 
 class Category(Enum):
     """Valid Categories for a sports equipment item. These are the only possible options for a sports equipment item."""
@@ -8,10 +8,19 @@ class Category(Enum):
     KAYAK = "Kayak"
 
 
-class Item:
-    """Class for a rentable sports equipment item. It contains th attributes of an item."""
+class Item(db.Model):
+    """Class for a rentable sports equipment item. It contains the attributes of an item."""
 
-    def __init__(self, name, purchase_date, manufacturer, category):
+    __tablename__ = "item"
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    purchase_date = db.Column(db.String(20), nullable=False)
+    manufacturer = db.Column(db.String(100), nullable=False)
+    category = db.Column(db.String(50), nullable=False)
+
+    def __init__(self, name, purchase_date, manufacturer, category, id=None):
+        self.id = id
         self.name = name
         self.purchase_date = purchase_date
         self.manufacturer = manufacturer
