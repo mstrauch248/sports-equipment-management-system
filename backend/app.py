@@ -1,13 +1,24 @@
 from flask import Flask, jsonify, request
 
-from backend.file import load_items, save_items, get_next_id
 from backend.database import db
 from backend.item import Item
 
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+from sqlalchemy.engine import URL
+
 app = Flask(__name__)
 
-app.config["SQLALCHEMY_DATABASE_URI"] = (
-    "postgresql://postgres:REMOVED_PASSWORD@localhost:5432/sportsequipment_db"
+load_dotenv(Path(__file__).resolve().parent / ".env")
+
+app.config["SQLALCHEMY_DATABASE_URI"] = URL.create(
+    drivername="postgresql+psycopg",
+    username=os.environ["DB_USER"],
+    password=os.environ["DB_PASSWORD"],
+    host=os.environ["DB_HOST"],
+    port=int(os.environ["DB_PORT"]),
+    database=os.environ["DB_NAME"]
 )
 
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
@@ -33,9 +44,15 @@ def get_items_by_category(category):
     """Returns all items of a selected category."""
 
     items = db.session.scalars(
-        db.select(Item).where(Item.category == category)).all()
+        db.select(Item).where(Item.category == category)
+    ).all()
 
-    return jsonify(items_by_category), 200
+    result = {
+        str(item.id): item.to_dict()
+        for item in items
+    }
+
+    return jsonify(result), 200
 
 
 @app.route("/items/search", methods=["GET"])
@@ -43,12 +60,14 @@ def search_item_by_name():
     """Searches items by exact name."""
 
     name = request.args.get("name", "")
-    items = load_items()
+
+    items = db.session.scalars(
+        db.select(Item).where(Item.name == name)
+    ).all()
 
     results = {
-        item_id: item
-        for item_id, item in items.items()
-        if item["name"] == name
+        str(item.id): item.to_dict()
+        for item in items
     }
 
     return jsonify(results), 200
@@ -104,30 +123,17 @@ def create_item():
 def delete_item(item_id):
     """Deletes one selected item."""
 
-    items = load_items()
+    item = db.session.get(Item, item_id)
 
-    if item_id not in items:
+    if item is None:
         return jsonify({"error": "Item not found"}), 404
 
-    deleted_item = items.pop(item_id)
-    save_items(items)
+    deleted_item = item.to_dict()
+
+    db.session.delete(item)
+    db.session.commit()
 
     return jsonify({"deleted": deleted_item}), 200
-
-with app.app_context():
-    db.create_all()
-
-with app.app_context():
-
-    bike = Item(
-        name="Mountain Bike",
-        purchase_date="2024-01-01",
-        manufacturer="Cube",
-        category="Bike"
-    )
-
-    db.session.add(bike)
-    db.session.commit()
 
 
 if __name__ == "__main__":

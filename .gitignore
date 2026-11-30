@@ -4,3 +4,6 @@ __pycache__/
 
 # virtuelle Umgebung
 .venv/
+
+# env
+.env
