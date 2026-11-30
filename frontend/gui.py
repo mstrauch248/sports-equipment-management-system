@@ -19,7 +19,7 @@ class SportEquipmentGUI:
 
     def __init__(self, root):
         self.root = root
-        self.root.title("Sport Equipment Rental")
+        self.root.title("Sports Equipment Management System")
         self.root.geometry("750x520")
 
         self.selected_item_id = None

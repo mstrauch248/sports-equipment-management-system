@@ -68,8 +68,8 @@ The project demonstrates backend development, relational database integration, o
 ### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
-cd <repository-directory>
+git clone https://github.com/mstrauch248/sports-equipment-management-system.git
+cd sports-equipment-management-system
 ```
 
 ### 2. Create a virtual environment
