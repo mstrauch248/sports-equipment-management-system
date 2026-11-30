@@ -118,6 +118,12 @@ class SportEquipmentGUI:
             command=self.delete_item,
         ).grid(row=0, column=1, padx=5)
 
+        tk.Button(
+            action_frame,
+            text="Update selected item",
+            command=self.update_item,
+        ).grid(row=0, column=2, padx=5)
+
     def create_labeled_entry(self, parent, label, row):
         """Creates a label and an entry field."""
 
@@ -129,6 +135,7 @@ class SportEquipmentGUI:
     def display_items(self, items):
         """Displays items in the table."""
 
+        self.selected_item_id = None
         self.tree.delete(*self.tree.get_children())
 
         for item_id, item in items.items():
@@ -213,6 +220,38 @@ class SportEquipmentGUI:
 
         if response.status_code == 201:
             messagebox.showinfo("Success", "Item was created.")
+            self.load_all_items()
+        else:
+            messagebox.showerror(
+                "Error",
+                response.json().get("error", "Unknown error"),
+            )
+
+    def update_item(self):
+        """Updates the selected item through the backend API."""
+
+        if not self.tree.selection() or self.selected_item_id is None:
+            messagebox.showwarning(
+                "Input error",
+                "Please select an item first."
+            )
+            return
+
+        updated_item = {
+            "name": self.name_entry.get(),
+            "purchase_date": self.date_entry.get(),
+            "manufacturer": self.manufacturer_entry.get(),
+            "category": self.category_entry.get(),
+        }
+
+        response = requests.put(
+            f"{API_URL}/items/{self.selected_item_id}",
+            json=updated_item,
+            timeout=5,
+        )
+
+        if response.status_code == 200:
+            messagebox.showinfo("Success", "Item was updated.")
             self.load_all_items()
         else:
             messagebox.showerror(

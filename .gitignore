@@ -2,8 +2,19 @@
 __pycache__/
 *.pyc
 
-# virtuelle Umgebung
+# Virtual environment
 .venv/
+venv/
 
-# env
+# Environment variables
 .env
+
+# PyCharm
+.idea/
+
+# Pytest
+.pytest_cache/
+
+# Coverage
+.coverage
+htmlcov/

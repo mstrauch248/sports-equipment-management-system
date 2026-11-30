@@ -119,6 +119,45 @@ def create_item():
     }), 201
 
 
+@app.route("/items/<int:item_id>", methods=["PUT"])
+def update_item(item_id):
+    """Updates an existing sports equipment item."""
+
+    item = db.session.get(Item, item_id)
+
+    if item is None:
+        return jsonify({"error": "Item not found"}), 404
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict) or not data:
+        return jsonify({"error": "Missing or invalid JSON data"}), 400
+
+    required_fields = [
+        "name",
+        "purchase_date",
+        "manufacturer",
+        "category",
+    ]
+
+    if not all(field in data for field in required_fields):
+        return jsonify({"error": "Missing required fields"}), 400
+
+    updated_item = Item.from_dict(data)
+
+    if not updated_item.is_valid():
+        return jsonify({"error": "Invalid item data"}), 400
+
+    item.name = updated_item.name
+    item.purchase_date = updated_item.purchase_date
+    item.manufacturer = updated_item.manufacturer
+    item.category = updated_item.category
+
+    db.session.commit()
+
+    return jsonify(item.to_dict()), 200
+
+
 @app.route("/items/<int:item_id>", methods=["DELETE"])
 def delete_item(item_id):
     """Deletes one selected item."""
