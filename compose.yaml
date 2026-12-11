@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:17
+    container_name: sports-equipment-db
+    env_file:
+      - .env.postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-h", "127.0.0.1" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  backend:
+    depends_on:
+      db:
+        condition: service_healthy
+    build: .
+    image: sports-equipment-backend:1.1
+    container_name: sports-equipment-backend
+    env_file:
+      - .env.backend
+    ports:
+      - "127.0.0.1:5000:5000"
+
+volumes:
+  postgres_data:

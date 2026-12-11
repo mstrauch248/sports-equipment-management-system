@@ -18,3 +18,9 @@ venv/
 # Coverage
 .coverage
 htmlcov/
+
+# Postgres Environment variables
+.env.postgres
+
+# Backend Environment variables
+.env.backend

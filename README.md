@@ -6,6 +6,9 @@ A Python-based application for managing sports equipment using a REST API, a Pos
 
 The project demonstrates backend development, relational database integration, object-oriented programming and client-server communication.
 
+The backend and PostgreSQL database can be run in
+separate containers using Docker and Docker Compose.
+
 ## Features
 
 - Create, read, update and delete sports equipment (CRUD)
@@ -31,6 +34,8 @@ The project demonstrates backend development, relational database integration, o
 | Requests | HTTP client |
 | pytest | Automated testing |
 | Git | Version control |
+| Docker| Containerization|
+| Docker Compose | Multi-container management|
 
 ## Project Structure
 
@@ -48,6 +53,11 @@ The project demonstrates backend development, relational database integration, o
 │   ├── test_gui.py
 │   └── test_item.py
 ├── .gitignore
+├── .dockerignore
+├── .env.backend.example
+├── .env.postgres.example
+├── compose.yaml
+├── Dockerfile
 ├── requirements.txt
 └── README.md
 ```
@@ -56,7 +66,7 @@ The project demonstrates backend development, relational database integration, o
 - `frontend/`: Tkinter-based desktop application.
 - `tests/`: Automated tests for the backend, data model and GUI.
 
-## Installation & Setup
+## Installation & Setup (without Docker)
 
 ### Prerequisites
 
@@ -140,6 +150,89 @@ python -m frontend.gui
 
 Keep the backend running while using the desktop application.
 
+## Installation & Setup (with Docker)
+
+### Prerequisites
+
+- Docker with Docker Compose
+- Python 3.14 (tested version)
+- Tkinter
+- Git
+
+A local PostgreSQL installation is not required,
+as the database runs inside a Docker container.
+
+### Steps 1–3: Prepare the local environment
+
+Follow steps 1–3 from the installation without Docker.
+
+### 4. Configure the environment variables
+
+Create a `.env.backend` file in the project directory using
+`.env.backend.example` as a template.
+
+Create a `.env.postgres` file in the project directory using
+`.env.postgres.example` as a template.
+
+Replace the placeholder passwords with a secure password.
+Ensure that `DB_PASSWORD` and `POSTGRES_PASSWORD` match.
+
+Keep `DB_HOST` set to `db` to allow communication
+between the backend and database containers.
+
+The PostgreSQL database is created automatically
+when the database container initializes a new volume.
+
+### 5. Start the Docker containers
+
+Run the following command from the project root:
+
+```bash
+docker compose up -d --build
+```
+
+This builds the backend image and starts both
+the backend and PostgreSQL containers.
+
+Verify that both containers are running:
+
+```bash
+docker compose ps
+```
+
+The REST API is available at:
+
+http://127.0.0.1:5000
+
+Docker must be running and port 5000 must be free.
+
+### 6. Start the frontend
+
+Open a second terminal, activate the virtual environment
+and run:
+
+```bash
+python -m frontend.gui
+```
+
+Keep the backend running while using the desktop application.
+
+### 7. Stop the Docker containers
+
+To stop and remove the containers, run:
+
+```bash
+docker compose down
+```
+
+The database data is preserved in a persistent
+Docker volume and remains available after restarting
+the application.
+
+**Warning:** Running `docker compose down -v`
+removes the database volume and permanently deletes
+all data stored in it.
+
 ## API Endpoints
 
 Base URL: `http://127.0.0.1:5000`
@@ -184,8 +277,9 @@ The same JSON fields are required for PUT requests.
 
 The project includes automated tests using pytest.
 
-Make sure PostgreSQL is running and the database
-configuration is available before executing the tests.
+Before running the tests, make sure a local PostgreSQL
+instance is running and the database configuration
+in `backend/.env` is available.
 
 Run all tests from the project root:
 
