@@ -1,0 +1,44 @@
+name: Python CI
+on: push
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_NAME: sportsequipment_test_db
+      DB_USER: postgres
+      DB_PASSWORD: test_password
+    services:
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_DB: sportsequipment_test_db
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: test_password
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d sportsequipment_test_db"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Initialize database tables
+        run: python -c "from backend.app import app, db; app.app_context().push(); db.create_all()"
+      - name: Run tests
+        run: xvfb-run -a python -m pytest -v
