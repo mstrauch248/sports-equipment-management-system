@@ -1,5 +1,7 @@
 # Sports Equipment Management System
 
+[![Python CI](https://github.com/mstrauch248/sports-equipment-management-system/actions/workflows/ci.yaml/badge.svg?branch=master&event=push)](https://github.com/mstrauch248/sports-equipment-management-system/actions/workflows/ci.yaml)
+
 ## Project Overview
 
 A Python-based application for managing sports equipment using a REST API, a PostgreSQL database and a desktop graphical user interface.
@@ -295,3 +297,20 @@ The test suite covers:
 - Item serialization
 - Item validation
 - GUI component initialization
+
+## Continuous Integration
+
+This project uses GitHub Actions to automatically run the test suite on every push to the repository.
+
+The CI workflow runs in an isolated Ubuntu environment and performs the following steps:
+
+- Sets up Python 3.14.
+- Starts a PostgreSQL 17 service container with a dedicated test database.
+- Installs the required system and Python dependencies.
+- Initializes the database tables.
+- Provides a virtual display using Xvfb for Tkinter GUI testing.
+- Executes all automated tests using pytest.
+
+If any test fails, the CI workflow is marked as failed, providing immediate feedback on potential issues.
+
+The CI status badge at the top of this README displays the latest push-triggered workflow status for the master branch.
